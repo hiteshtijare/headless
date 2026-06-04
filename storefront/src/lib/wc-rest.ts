@@ -1,4 +1,8 @@
-import { getWcCredentials, getWordPressUrl } from "./config";
+import { getWcCredentials, getWordPressUrl, hasWcCredentials } from "./config";
+import {
+  getStoreProductBySlug,
+  getStoreProducts,
+} from "./store-products";
 import type { WooOrder, WooProduct } from "@/types/woocommerce";
 
 const WC_API = "/wp-json/wc/v3";
@@ -38,6 +42,13 @@ export async function getProducts(params?: {
   search?: string;
   category?: string;
 }): Promise<WooProduct[]> {
+  if (!hasWcCredentials()) {
+    return getStoreProducts({
+      per_page: params?.per_page ?? 24,
+      search: params?.search,
+    });
+  }
+
   const query = new URLSearchParams();
   if (params?.page) query.set("page", String(params.page));
   if (params?.per_page) query.set("per_page", String(params.per_page));
@@ -50,6 +61,10 @@ export async function getProducts(params?: {
 }
 
 export async function getProductBySlug(slug: string): Promise<WooProduct | null> {
+  if (!hasWcCredentials()) {
+    return getStoreProductBySlug(slug);
+  }
+
   const products = await wcFetch<WooProduct[]>(`/products?slug=${encodeURIComponent(slug)}`);
   return products[0] ?? null;
 }
