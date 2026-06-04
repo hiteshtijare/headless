@@ -6,9 +6,15 @@ export function getWordPressUrl(): string {
   return url.replace(/\/$/, "");
 }
 
+export function hasWcCredentials(): boolean {
+  const key = process.env.WC_CONSUMER_KEY?.trim();
+  const secret = process.env.WC_CONSUMER_SECRET?.trim();
+  return Boolean(key && secret);
+}
+
 export function getWcCredentials(): { key: string; secret: string } {
-  const key = process.env.WC_CONSUMER_KEY;
-  const secret = process.env.WC_CONSUMER_SECRET;
+  const key = process.env.WC_CONSUMER_KEY?.trim();
+  const secret = process.env.WC_CONSUMER_SECRET?.trim();
   if (!key || !secret) {
     throw new Error("WC_CONSUMER_KEY and WC_CONSUMER_SECRET must be set");
   }
